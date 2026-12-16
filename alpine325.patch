@@ -1,0 +1,29 @@
+diff --git a/backend/Dockerfile b/backend/Dockerfile
+index c11d7f75f..c5d4f3425 100644
+--- a/backend/Dockerfile
++++ b/backend/Dockerfile
+@@ -2 +2 @@
+-FROM golang:1.26-alpine AS build
++FROM golang:1.26-alpine3.25 AS build
+@@ -23 +23 @@ RUN --mount=type=cache,target=/go/pkg/mod \
+-FROM alpine AS entrypoint
++FROM alpine:3.25 AS entrypoint
+diff --git a/backend/Dockerfile.bundle b/backend/Dockerfile.bundle
+index ff2364e65..640d17543 100644
+--- a/backend/Dockerfile.bundle
++++ b/backend/Dockerfile.bundle
+@@ -1 +1 @@
+-FROM golang:1.19-alpine3.15 AS prepare
++FROM golang:1.26-alpine3.25 AS prepare
+@@ -3 +3 @@ FROM golang:1.19-alpine3.15 AS prepare
+-RUN apk add --no-cache git openssh openssl-dev pkgconf gcc g++ make libc-dev bash librdkafka-dev cyrus-sasl-gssapi cyrus-sasl-devel
++RUN apk add --no-cache --repository=https://dl-cdn.alpinelinux.org/alpine/edge/community git openssh openssl-dev pkgconf gcc g++ make libc-dev bash librdkafka-dev cyrus-sasl cyrus-sasl-gssapiv2 krb5
+@@ -19 +19 @@ RUN for name in assets db ender http integrations sink storage;do CGO_ENABLED=1
+-FROM alpine AS entrypoint
++FROM alpine:3.25 AS entrypoint
+@@ -21 +21 @@ FROM alpine AS entrypoint
+-RUN apk add --no-cache ca-certificates librdkafka-dev cyrus-sasl-gssapi cyrus-sasl-devel pkgconf
++RUN apk add --no-cache --repository=https://dl-cdn.alpinelinux.org/alpine/edge/community ca-certificates librdkafka-dev cyrus-sasl cyrus-sasl-gssapiv2 krb5 pkgconf
+@@ -68 +68 @@ RUN wget https://raw.githubusercontent.com/ua-parser/uap-core/master/regexes.yam
+-  wget https://static.openreplay.com/geoip/GeoLite2-Country.mmdb -O "$MAXMINDDB_FILE"
++  wget https://static.openreplay.com/geoip/dbip-city-lite.mmdb -O "$MAXMINDDB_FILE"
