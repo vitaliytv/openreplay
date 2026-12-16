@@ -1,0 +1,21 @@
+name: Native ClickHouse Alpine 3.25 validation
+on:
+  push:
+    branches: [codex/clickhouse-alpine325-native-check]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    strategy:
+      fail-fast: false
+      matrix:
+        version: ['25.1.8.25', '25.11.9.34']
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - run: bash ./verify-clickhouse.sh "$VERSION"
+        env:
+          VERSION: ${{ matrix.version }}
