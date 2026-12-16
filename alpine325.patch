@@ -1,0 +1,45 @@
+diff --git a/ee/connectors/deploy/Dockerfile_redshift b/ee/connectors/deploy/Dockerfile_redshift
+index 75af55b15..7a6ece638 100644
+--- a/ee/connectors/deploy/Dockerfile_redshift
++++ b/ee/connectors/deploy/Dockerfile_redshift
+@@ -1 +1,3 @@
+-FROM public.ecr.aws/p1t3u8a3/connectors/redshift:base
++FROM python:3.11-alpine3.25
++
++WORKDIR /work
+@@ -8 +10 @@ ENV CLOUD_SERVICE=redshift \
+-RUN apk add --no-cache postgresql-libs lz4-libs zstd-libs
++RUN apk add --no-cache libpq librdkafka lz4-libs zstd-libs
+@@ -12,2 +14,2 @@ COPY build_modules.sh .
+-RUN apk add --no-cache --virtual .build-deps gcc g++ musl-dev postgresql-dev && \
+- ./build_modules.sh && python3 -m pip install -r requirements_redshift.txt --no-cache-dir && \
++RUN apk add --no-cache --virtual .build-deps gcc g++ musl-dev libpq-dev librdkafka-dev && \
++ sh -e ./build_modules.sh && python3 -m pip install -r requirements_redshift.txt --no-cache-dir && \
+diff --git a/ee/connectors/deploy/Dockerfile_redshift_base b/ee/connectors/deploy/Dockerfile_redshift_base
+index 158e1c695..e4e5d96d9 100644
+--- a/ee/connectors/deploy/Dockerfile_redshift_base
++++ b/ee/connectors/deploy/Dockerfile_redshift_base
+@@ -1 +1 @@
+-FROM amancevice/pandas:alpine-2.1.1
++FROM python:3.11-alpine3.25
+@@ -3,2 +2,0 @@ FROM amancevice/pandas:alpine-2.1.1
+-WORKDIR /usr/src/app
+-ENV LIBRD_VER=2.2.0
+@@ -6,8 +4,2 @@ WORKDIR /work
+-RUN apk add --no-cache --virtual .make-deps postgresql-dev gcc python3-dev \
+-  musl-dev linux-headers g++ libc-dev libffi-dev make cmake py-pip build-base \
+-  bash make wget git gcc g++ musl-dev zlib-dev openssl zstd-dev pkgconfig libc-dev && \
+-  wget https://github.com/edenhill/librdkafka/archive/v${LIBRD_VER}.tar.gz && \
+-  tar -xvf v${LIBRD_VER}.tar.gz && cd librdkafka-${LIBRD_VER} && \
+-  ./configure --prefix /usr && make && make install && make clean && \
+-  cd /work && rm -rf librdkafka-${LIBRD_VER} && rm -rf v${LIBRD_VER}.tar.gz \
+-  && apk del .make-deps
++RUN apk add --no-cache librdkafka && \
++    python3 -m pip install --no-cache-dir numpy==1.26.4 pandas==2.2.3
+diff --git a/ee/connectors/deploy/requirements_redshift.txt b/ee/connectors/deploy/requirements_redshift.txt
+index 75caa1098..5093001fc 100644
+--- a/ee/connectors/deploy/requirements_redshift.txt
++++ b/ee/connectors/deploy/requirements_redshift.txt
+@@ -13,0 +14,2 @@ redshift-connector==2.0.915
++numpy==1.26.4
++pandas==2.2.3
