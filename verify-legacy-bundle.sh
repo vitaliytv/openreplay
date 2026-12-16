@@ -19,8 +19,13 @@ patched_index=$(git -C "$source_dir" write-tree)
 test "$(git -C "$source_dir" rev-parse "$patched_index:backend")" = "$expected_patched"
 
 image=openreplay-native-legacy:test
+# Use the same AMD64 manifests from Docker Hub's GCR mirror.
+sed \
+  -e 's|^FROM golang:1.26-alpine3.25 AS prepare$|FROM mirror.gcr.io/library/golang:1.26-alpine3.25@sha256:22fd5e8c283a9b316d354936249e36b061c10f6861331230732988d7c39ad3af AS prepare|' \
+  -e 's|^FROM alpine:3.25 AS entrypoint$|FROM mirror.gcr.io/library/alpine:3.25@sha256:4982316723c1242097cdb63f1362899011d8f95168da8a619a774453b7d9e1c1 AS entrypoint|' \
+  "$source_dir/backend/Dockerfile.bundle" > "$source_dir/Dockerfile.native"
 docker build --platform linux/amd64 --pull -t "$image" \
-  -f "$source_dir/backend/Dockerfile.bundle" "$source_dir/backend"
+  -f "$source_dir/Dockerfile.native" "$source_dir/backend"
 test "$(docker image inspect --format '{{.Os}}/{{.Architecture}}' "$image")" = linux/amd64
 docker run --rm -i --network none --entrypoint /bin/sh "$image" -se <<'CONTAINER'
 . /etc/os-release
